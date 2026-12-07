@@ -2,8 +2,8 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
-    <meta name="google-site-verification" content="NL8x7fGi9ysqLyKo1Xhmxy50Yvgre77O5oLd-TODWaI" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="google-site-verification" content="NL8x7fGi9ysqLyKo1Xhmxy50Yvgre77O5oLd-TODWaI" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>買い物タイプ診断｜10の質問でわかる、あなたの買い物のクセ【無料・登録不要】</title>
@@ -1679,9 +1679,6 @@
           picks.forEach(function (item) {
             var box = document.createElement("div");
             box.className = "rec";
-            var name = document.createElement("p");
-            name.className = "rec-name";
-            name.textContent = item.name;
             var note = document.createElement("p");
             note.className = "rec-note";
             note.textContent = item.note;
@@ -1692,9 +1689,8 @@
             amazonLink.href = "https://www.amazon.co.jp/dp/" + item.asin + "?tag=oolongtearoom-22";
             amazonLink.target = "_blank";
             amazonLink.rel = "noopener";
-            amazonLink.textContent = "Amazonで見る";
+            amazonLink.textContent = "あなたにおすすめの商品を見る";
             actions.appendChild(amazonLink);
-            box.appendChild(name);
             box.appendChild(note);
             box.appendChild(actions);
             list.appendChild(box);

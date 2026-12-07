@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>買い物タイプ診断</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --cream: #faf5ea;
+        --cream-deep: #f3ead6;
+        --paper: #fffdf7;
+        --ink: #3d3428;
+        --ink-soft: #6f6353;
+        --matcha: #5c7a45;
+        --matcha-deep: #47612f;
+        --matcha-soft: #e6ecd9;
+        --tea: #a06a3c;
+        --tea-soft: #f0e2cf;
+        --line: #e3d8c2;
+        --shadow: 0 10px 30px rgba(90, 70, 40, 0.12);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --cream: #211d16;
+          --cream-deep: #2a251c;
+          --paper: #2e2920;
+          --ink: #f0e9da;
+          --ink-soft: #c4b9a4;
+          --matcha: #9db87e;
+          --matcha-deep: #b7d09b;
+          --matcha-soft: #39412c;
+          --tea: #d09a5f;
+          --tea-soft: #453723;
+          --line: #4a4234;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        line-height: 1.7;
+      }
+      .wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 30px 24px;
+      }
+      .hidden { display: none !important; }
+
+      /* ---------- start screen ---------- */
+      .teacup { display: block; margin: 4px auto 14px; }
+      h1 {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 2rem;
+        text-align: center;
+        margin: 0 0 6px;
+        letter-spacing: 0.04em;
+      }
+      .byline {
+        text-align: center;
+        color: var(--tea);
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin: 0 0 18px;
+      }
+      .lead {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.98rem;
+        margin: 0 0 20px;
+      }
+      .meta-chips {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 26px;
+      }
+      .chip {
+        background: var(--matcha-soft);
+        color: var(--matcha-deep);
+        font-weight: 700;
+        font-size: 0.85rem;
+        border-radius: 999px;
+        padding: 6px 14px;
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 54px;
+        border: none;
+        border-radius: 999px;
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.12s ease, background 0.12s ease;
+      }
+      .btn:active { transform: scale(0.98); }
+      .btn-primary { background: var(--matcha); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #1d2415; } }
+      .btn-primary:hover { background: var(--matcha-deep); }
+      .btn-ghost {
+        background: transparent;
+        color: var(--ink-soft);
+        border: 1.5px solid var(--line);
+        font-size: 0.95rem;
+      }
+      .btn-ghost:hover { border-color: var(--matcha); color: var(--matcha-deep); }
+
+      /* ---------- quiz screen ---------- */
+      .progress-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .progress-head .qnum { color: var(--matcha-deep); font-family: "Zen Maru Gothic", sans-serif; }
+      .bar {
+        height: 10px;
+        background: var(--cream-deep);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 26px;
+      }
+      .bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--matcha), var(--tea));
+        border-radius: 999px;
+        transition: width 0.35s ease;
+      }
+      .question {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+        line-height: 1.55;
+        margin: 0 0 22px;
+      }
+      .choices { display: grid; gap: 12px; }
+      .choice {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 58px;
+        text-align: left;
+        background: var(--cream);
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        padding: 14px 16px;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+      }
+      .choice:hover { border-color: var(--matcha); background: var(--matcha-soft); }
+      .choice:active { transform: scale(0.99); }
+      .choice .mark {
+        flex: none;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        background: var(--tea-soft);
+        color: var(--tea);
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.9rem;
+      }
+      .back-link {
+        display: inline-block;
+        margin-top: 20px;
+        background: none;
+        border: none;
+        color: var(--ink-soft);
+        font-family: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+        padding: 10px 4px;
+        min-height: 44px;
+      }
+      .back-link:hover { color: var(--matcha-deep); text-decoration: underline; }
+
+      /* ---------- result screen ---------- */
+      .result-label {
+        text-align: center;
+        color: var(--tea);
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin: 0 0 4px;
+      }
+      .result-type {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 900;
+        font-size: 1.9rem;
+        text-align: center;
+        margin: 0 0 6px;
+        color: var(--matcha-deep);
+      }
+      .result-catch {
+        text-align: center;
+        color: var(--ink-soft);
+        font-weight: 700;
+        font-size: 0.98rem;
+        margin: 0 0 2px;
+      }
+      .result-emoji { text-align: center; font-size: 2.4rem; margin: 2px 0 12px; line-height: 1.2; }
+      .result-desc { font-size: 0.98rem; margin: 0 0 8px; }
+      .sub-head {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin: 0 0 12px;
+        padding-top: 20px;
+        border-top: 1px dashed var(--line);
+      }
+      .aruaru { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .aruaru li {
+        position: relative;
+        background: var(--cream);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px 10px 32px;
+        font-size: 0.95rem;
+      }
+      .aruaru li::before {
+        content: "";
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        width: 8px; height: 8px;
+        margin-top: -4px;
+        border-radius: 50%;
+        background: var(--tea);
+      }
+      .advice {
+        background: var(--matcha-soft);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-top: 22px;
+      }
+      .advice-head {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        color: var(--matcha-deep);
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .advice-text { margin: 0; font-size: 0.95rem; }
+      .rec-head {
+        font-family: "Zen Maru Gothic", sans-serif;
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin: 0 0 12px;
+        padding-top: 20px;
+        border-top: 1px dashed var(--line);
+      }
+      .rec {
+        background: var(--cream);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .rec-name { font-weight: 700; margin: 0 0 4px; font-size: 1rem; }
+      .rec-note { color: var(--ink-soft); font-size: 0.88rem; margin: 0 0 12px; }
+      .btn-amazon {
+        background: #232f3e;
+        color: #fff;
+        min-height: 48px;
+        font-size: 0.98rem;
+      }
+      .btn-amazon:hover { filter: brightness(1.2); }
+      .rec-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      .rec-actions .btn { flex: 1 1 180px; }
+      .share-row { margin-top: 22px; display: grid; gap: 12px; }
+      .btn-x { background: #14171a; color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-x { background: #e7e9ea; color: #14171a; } }
+      .disclosure {
+        margin-top: 22px;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        background: var(--cream-deep);
+        border-radius: 12px;
+        padding: 10px 14px;
+        text-align: center;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.8rem;
+        margin-top: 22px;
+        padding: 0 8px;
+      }
+      footer p { margin: 4px 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bar-fill, .btn, .choice { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ======== タイトル画面 ======== -->
+      <section id="screen-start" class="card">
+        <svg class="teacup" width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden="true">
+          <path d="M14 22h40v10c0 8-6 14-14 14h-12c-8 0-14-6-14-14V22z" fill="var(--matcha-soft)" stroke="var(--matcha)" stroke-width="2.5"/>
+          <path d="M54 25h3a6 6 0 0 1 0 12h-4" stroke="var(--matcha)" stroke-width="2.5" fill="none"/>
+          <path d="M10 52h48" stroke="var(--tea)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M26 15c0-3 3-3 3-6M36 15c0-3 3-3 3-6M46 15c0-3 3-3 3-6" stroke="var(--tea)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        <h1>買い物タイプ診断</h1>
+        <p class="byline">by うーろんちゃ🍵</p>
+        <p class="lead">
+          いつもの買い物のしかたから、あなたの「買い物タイプ」がわかります。<br />
+          10の質問に、直感で答えてみてください。
+        </p>
+        <div class="meta-chips">
+          <span class="chip">全10問</span>
+          <span class="chip">約1分</span>
+          <span class="chip">登録不要・無料</span>
+        </div>
+        <button class="btn btn-primary" id="btn-start" type="button">診断をはじめる</button>
+      </section>
+
+      <!-- ======== 質問画面 ======== -->
+      <section id="screen-quiz" class="card hidden" aria-live="polite">
+        <div class="progress-head">
+          <span class="qnum" id="q-num">Q1</span>
+          <span id="q-count">1 / 10</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+        <p class="question" id="q-text"></p>
+        <div class="choices" id="choices"></div>
+        <button class="back-link hidden" id="btn-back" type="button">← 前の質問にもどる</button>
+      </section>
+
+      <!-- ======== 結果画面 ======== -->
+      <section id="screen-result" class="card hidden">
+        <p class="result-label">あなたの買い物タイプは…</p>
+        <h2 class="result-type" id="result-type"></h2>
+        <p class="result-catch" id="result-catch"></p>
+        <p class="result-emoji" id="result-emoji" aria-hidden="true"></p>
+        <p class="result-desc" id="result-desc"></p>
+
+        <h3 class="sub-head">買い物あるある</h3>
+        <ul class="aruaru" id="result-aruaru"></ul>
+
+        <div class="advice">
+          <p class="advice-head">ワンポイントアドバイス</p>
+          <p class="advice-text" id="result-advice"></p>
+        </div>
+
+        <h3 class="rec-head">あなたにおすすめの商品</h3>
+        <div id="rec-list"></div>
+
+        <div class="share-row">
+          <a class="btn btn-x" id="btn-share" href="#" target="_blank" rel="noopener">𝕏 で結果をシェアする</a>
+          <button class="btn btn-ghost" id="btn-retry" type="button">もう一度診断する</button>
+        </div>
+
+        <p class="disclosure">このページにはAmazonへのアフィリエイトリンクを含みます。<br />うーろんちゃは、Amazonのアソシエイトとして、適格販売により収入を得ています。</p>
+      </section>
+
+      <footer>
+        <p>買い物タイプ診断 by うーろんちゃ🍵</p>
+        <p>このページにはAmazonへのアフィリエイトリンクを含みます。</p>
+        <p>うーろんちゃは、Amazonのアソシエイトとして、適格販売により収入を得ています。</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // タイプ: stock=計画ストック型 / hunter=セールハンター型 / reward=ごほうび買い型 / research=吟味リサーチ型 / value=コスパ計算型 / impulse=衝動ときめき型 / beauty=美容・ケア型 / upgrade=暮らしアップデート型
+        // 採点: 40選択肢を8タイプへ5枠ずつ均等配分。同点時は後の質問で選ばれたタイプを優先
+        var QUESTIONS = [
+          {
+            text: "セールが始まると、まず何をする？",
+            choices: [
+              { label: "買い置きリストを確認する", type: "stock" },
+              { label: "とりあえずセールページを眺める", type: "hunter" },
+              { label: "割引率と単価をチェックする", type: "value" },
+              { label: "気になっていた美容アイテムをチェックする", type: "beauty" }
+            ]
+          },
+          {
+            text: "日用品のストックが切れそうになると？",
+            choices: [
+              { label: "なくなる前にまとめ買い", type: "stock" },
+              { label: "セールの日に合わせて買う", type: "hunter" },
+              { label: "切らしてから慌ててポチる", type: "impulse" },
+              { label: "レビューを見比べてから買う", type: "research" }
+            ]
+          },
+          {
+            text: "気になる商品を見つけたら？",
+            choices: [
+              { label: "値段と単価を計算する", type: "stock" },
+              { label: "セールまで待つ", type: "hunter" },
+              { label: "欲しい気持ちを優先して買う", type: "reward" },
+              { label: "スキンケアやメイクの新作をチェックする", type: "beauty" }
+            ]
+          },
+          {
+            text: "買い物で一番大事なのは？",
+            choices: [
+              { label: "無駄なく買えること", type: "stock" },
+              { label: "コスパがいいこと", type: "value" },
+              { label: "気分が上がること", type: "reward" },
+              { label: "暮らしが便利になること", type: "upgrade" }
+            ]
+          },
+          {
+            text: "冷蔵庫や収納のストックは？",
+            choices: [
+              { label: "いつも多めに確保", type: "stock" },
+              { label: "セールで安い時に多め", type: "hunter" },
+              { label: "気分でつい多めに買ってしまう", type: "impulse" },
+              { label: "収納グッズで使いやすく整えている", type: "upgrade" }
+            ]
+          },
+          {
+            text: "新商品が出たら？",
+            choices: [
+              { label: "定番と比べて検討", type: "research" },
+              { label: "美容系の新作はすぐチェックする", type: "beauty" },
+              { label: "すぐ試したくなる", type: "impulse" },
+              { label: "コスパが良さそうなら検討", type: "value" }
+            ]
+          },
+          {
+            text: "買ってよかったと思う瞬間は？",
+            choices: [
+              { label: "家事が楽になった時", type: "upgrade" },
+              { label: "安く買えた時", type: "hunter" },
+              { label: "使うたび嬉しい時", type: "reward" },
+              { label: "長く使えた時", type: "research" }
+            ]
+          },
+          {
+            text: "買い物の情報はどこで集める？",
+            choices: [
+              { label: "最安値がわかる価格サイト", type: "value" },
+              { label: "家電や便利グッズの情報サイト", type: "upgrade" },
+              { label: "美容系インフルエンサーのSNS", type: "beauty" },
+              { label: "比較サイトやレビュー", type: "research" }
+            ]
+          },
+          {
+            text: "買い物カゴに入れたあと、どうすることが多い？",
+            choices: [
+              { label: "愛用のケア用品が切れていないか確認する", type: "beauty" },
+              { label: "合計金額と単価をもう一度確認する", type: "value" },
+              { label: "勢いのまま購入する", type: "impulse" },
+              { label: "「がんばったし」と自分を納得させる", type: "reward" }
+            ]
+          },
+          {
+            text: "「期間限定」「新作」の文字を見ると？",
+            choices: [
+              { label: "つい手が伸びてしまう", type: "impulse" },
+              { label: "自分へのごほうびにちょうどいい", type: "reward" },
+              { label: "暮らしが快適になりそうか想像する", type: "upgrade" },
+              { label: "口コミを急いでチェックする", type: "research" }
+            ]
+          }
+        ];
+
+        var RESULTS = {
+          stock: {
+            name: "計画ストック型",
+            emoji: "🧺",
+            catch: "暮らしの段取りはおまかせ、安心の備え上手",
+            aruaru: [
+              "買い物の前に在庫チェックが習慣",
+              "まとめ買いの単価はだいたい頭に入っている",
+              "ストックが減ってくると少しそわそわする"
+            ],
+            advice: "計画的だからこそ、たまにはリストにない「ちょっと良いもの」を1つだけ自分に許してあげると、買い物がもっと楽しくなります。",
+            desc: "買い物の段取りが上手で、暮らしのリズムを大切にするタイプです。ストックの量を把握して、なくなる前にそろえておくので、慌てて割高なものを買うことが少なめ。単価や内容量まで自然と目が行く、堅実で頼れる買い物上手さんです。その計画性があるからこそ、たまの「ちょっと良いもの」も罪悪感なく楽しめます。",
+            pool: [
+              {
+                name: "キレイキレイ薬用泡ハンドソープ つめかえ特大",
+                note: "毎日使うハンドソープは、特大つめかえで切らさずキープ。まとめ買いの定番です。",
+                asin: "B0C1G32J1F"
+              },
+              {
+                name: "サントリー 天然水 ラベルレス 2L×9本",
+                note: "重たい水はネットでまとめ買いが正解。ラベルレスでゴミ捨ても楽になります。",
+                asin: "B09G9YRX1P"
+              },
+              {
+                name: "by Amazon 極細毛歯ブラシ 10本",
+                note: "交換どきがわかりやすい、家族分のまとめ買いにぴったりな歯ブラシです。",
+                asin: "B0FBG2BZ6L"
+              },
+              {
+                name: "by Amazon パックご飯",
+                note: "忙しい日の味方になる常備食。切らさないよう、あると安心のストックです。",
+                asin: "B07JHV82ST"
+              },
+              {
+                name: "アタックZERO 洗濯洗剤 つめかえ用",
+                note: "毎日の洗濯に使う洗剤は、つめかえタイプをまとめ買いしておくと安心です。",
+                asin: "B0GM6KKQYS"
+              },
+              {
+                name: "コカ・コーラ やかんの麦茶 ラベルレス",
+                note: "食事にも合う香ばしい麦茶。ラベルレスで、まとめ買いしてもゴミ捨てが楽です。",
+                asin: "B09TVVN5VN"
+              },
+              {
+                name: "コカ・コーラ い・ろ・は・す 天然水 ラベルレス",
+                note: "日常の水分補給に。ラベルレスでゴミ捨てが楽な、まとめ買い向きの天然水です。",
+                asin: "B08TV9Y72N"
+              },
+              {
+                name: "エリエール エルヴェール 芯なしトイレットペーパー 200m×6ロール",
+                note: "芯なしで長く使えるトイレットペーパー。交換の手間が減る、ストック向きの定番です。",
+                asin: "B008AF0KMA"
+              },
+              {
+                name: "サトウのごはん 新潟県産コシヒカリ 200g×20個",
+                note: "電子レンジで温めるだけのパックご飯。20個セットで常備しておくと安心です。",
+                asin: "B000KJFUB0"
+              },
+              {
+                name: "アイリスオーヤマ パックご飯 200g×24個 低温製法米",
+                note: "低温製法米のパックご飯24個セット。忙しい日の常備食としてまとめ買い向きです。",
+                asin: "B0C882M1RY"
+              },
+              {
+                name: "キュキュット CLEAR泡スプレー 食器用洗剤 無香性 つめかえ用 1250ml",
+                note: "泡スプレータイプの食器用洗剤。大きめのつめかえ用で、買い足しの回数を減らせます。",
+                asin: "B0BT71QCP3"
+              },
+              {
+                name: "Amazonベーシック 乾電池 単3形 アルカリ 48個セット",
+                note: "リモコンやおもちゃに使う単3電池の48個セット。備えとして置いておきたい消耗品です。",
+                asin: "B00MNV8E0C"
+              },
+              {
+                name: "by Amazon 天然水 ラベルレス 500ml×24本",
+                note: "持ち歩きやすい500mlサイズの天然水。ラベルレスの24本セットです。",
+                asin: "B092D5HM5S"
+              },
+              {
+                name: "スコッティ トイレットペーパー ダブル 3倍長持ち 75m 12ロール",
+                note: "1ロールで3倍長持ちするタイプ。交換回数が減るので、ストックの回転もゆっくりになります。",
+                asin: "B085GDK3FH"
+              },
+              {
+                name: "スコッティ トイレットペーパー ダブル 3倍長持ち 75m 48ロール（ケース品）",
+                note: "48ロールのケース品。置き場所さえあれば、長く買い足さずに済みます。",
+                asin: "B091DLNG4S"
+              },
+              {
+                name: "サントリー天然水 ラベルレス エコフィルム包装 2L×9本",
+                note: "エコフィルム包装の天然水2L×9本。ラベルレスで分別も手軽です。",
+                asin: "B0F4CLNHDQ"
+              },
+              {
+                name: "キュキュット クリア除菌 食器用洗剤 詰替え用 1380ml",
+                note: "除菌タイプの食器用洗剤、大容量の詰替え用。毎日の洗い物に欠かせない定番です。",
+                asin: "B0CG5M15PQ"
+              },
+              {
+                name: "エリエール ティッシュ プラスウォーター 180組×50箱",
+                note: "保湿ティッシュの50箱セット。花粉の季節や風邪の時期の備えにもなります。",
+                asin: "B01BWM2N3G"
+              },
+              {
+                name: "エリエール 箱ティシュー 贅沢保湿 200組×12箱",
+                note: "保湿成分配合の箱ティシュー12箱セット。各部屋に置いておける量です。",
+                asin: "B09K7M8RV4"
+              },
+              {
+                name: "エリエール 除菌できるノンアルコールタオル ウェットティッシュ つめかえ 420枚",
+                note: "ノンアルコールタイプの除菌ウェットティッシュ。つめかえ420枚入りです。",
+                asin: "B0CHYL6HQD"
+              },
+              {
+                name: "LUX バスグロウ シャンプー 詰め替え 1000g",
+                note: "シャンプーの大容量詰め替え。毎日使うものこそ大きめサイズが安心です。",
+                asin: "B0GLWRBGTR"
+              },
+              {
+                name: "アリエール ジェルボール4D 洗濯洗剤 詰め替え 99個",
+                note: "計量いらずのジェルボール洗剤99個入り。洗濯のたびに1個入れるだけです。",
+                asin: "B0B77846LX"
+              },
+              {
+                name: "by Amazon パックご飯 あきたこまち 180g×24個",
+                note: "あきたこまちのパックご飯24個セット。常備しておくと献立の幅が広がります。",
+                asin: "B07SL576JV"
+              },
+              {
+                name: "カップヌードル レギュラー 78g×20個",
+                note: "定番のカップヌードル20個セット。忙しい日の昼食や非常時の備えにも。",
+                asin: "B002P67WY4"
+              },
+              {
+                name: "キッコーマン ハラールしょうゆ 1L×2本",
+                note: "毎日の料理に使うしょうゆの1L×2本セット。調味料のストックにぴったりです。",
+                asin: "B07PCS5FG8"
+              }
+            ]
+          },
+          hunter: {
+            name: "セールハンター型",
+            emoji: "🏷️",
+            catch: "お得の波に乗るのが上手な、タイミングの達人",
+            aruaru: [
+              "セールの開始日はだいたい把握している",
+              "クーポンが併用できるか必ず確認する",
+              "通常価格で買うと少し悔しい気持ちになる"
+            ],
+            advice: "「安いから買う」が続くとストックが増えがちです。セール前に「本当に使うものリスト」を作っておくと、お得とムダなしを両立できます。",
+            desc: "お得なタイミングを見つけるのが上手なタイプです。セールやクーポン、ポイントの動きに敏感で、「買うなら今」と判断する勘の良さがあります。欲しいものをリストに温めておいて、チャンスが来たら逃さないのが得意技。賢く買えたときの満足感が、次の買い物の原動力になっています。",
+            pool: [
+              {
+                name: "Fire TV Stick HD",
+                note: "セール時期に狙いたい定番ガジェット。テレビで動画配信を楽しめます。",
+                asin: "B0G3YCRJKX"
+              },
+              {
+                name: "Anker Power Bank 25000mAh 巻取り式USB-Cケーブル内蔵",
+                note: "大容量のモバイルバッテリー。セールのタイミングでチェックしたい一台です。",
+                asin: "B0DT4RGDSJ"
+              },
+              {
+                name: "Echo Show 5",
+                note: "天気やタイマーの確認に便利なスマートディスプレイ。セールで狙いたいガジェットです。",
+                asin: "B09B2RLPLV"
+              },
+              {
+                name: "Fire TV Stick 4K",
+                note: "4K対応の動画配信スティック。セール価格をチェックしておきたい定番です。",
+                asin: "B0GSHC4PWG"
+              },
+              {
+                name: "Kindle Paperwhite (16GB) 7インチ 色調調節ライト 広告なし",
+                note: "読書専用端末の定番。セール対象になりやすいので価格チェック向きです。",
+                asin: "B0CTMSH4BK"
+              },
+              {
+                name: "Echo Dot 第5世代 センサー搭載 with Alexa",
+                note: "コンパクトなスマートスピーカー。セール時の価格変動が大きいジャンルです。",
+                asin: "B09B8P3RK1"
+              },
+              {
+                name: "Fire HD 10 タブレット 10インチHD 32GB (2023年発売)",
+                note: "10インチの大画面タブレット。セールで狙う人が多い定番モデルです。",
+                asin: "B0C2XN8HKD"
+              },
+              {
+                name: "Anker Nano II 65W (PD充電器 USB-C)",
+                note: "ノートPCも充電できる65Wの急速充電器。セールでチェックしたいアイテムです。",
+                asin: "B08X11GD52"
+              },
+              {
+                name: "SwitchBot スマートリモコン ハブ3",
+                note: "家電をまとめて操作できるスマートリモコン。セールの注目株です。",
+                asin: "B0DWDQYLXG"
+              },
+              {
+                name: "Anker Soundcore P31i 完全ワイヤレスイヤホン",
+                note: "ワイヤレスイヤホン。セールで価格が動きやすいAnkerの人気ジャンルです。",
+                asin: "B0FNRS5WB2"
+              },
+              {
+                name: "Anker Power Bank 10000mAh 22.5W",
+                note: "持ち歩きやすい10000mAhのモバイルバッテリー。セール時のチェック候補に。",
+                asin: "B0CQX67KTW"
+              },
+              {
+                name: "Dyson V12 Detect Slim Absolute コードレス掃除機",
+                note: "ダイソンのコードレス掃除機。高額家電こそセールのタイミングで狙いたい一台です。",
+                asin: "B0H94G4Z4B"
+              },
+              {
+                name: "ルンバ Mini 掃除機＆床拭きロボット + AutoEmpty 充電ステーション",
+                note: "掃除と床拭きができるロボット掃除機。セール対象になるか要チェックの家電です。",
+                asin: "B0GN2FQYQR"
+              },
+              {
+                name: "ロジクール 静音 ワイヤレス トラックボール マウス M575SPd",
+                note: "静音タイプのワイヤレストラックボール。ガジェットセールの定番候補です。",
+                asin: "B0D9Y1J4NH"
+              },
+              {
+                name: "Echo Pop コンパクトスマートスピーカー with Alexa",
+                note: "コンパクトなスマートスピーカー。セールで手が届きやすくなる入門モデルです。",
+                asin: "B09ZX764ZL"
+              },
+              {
+                name: "Anker Power Bank 10000mAh Fusion Built-In USB-Cケーブル",
+                note: "ケーブル内蔵タイプのモバイルバッテリー。セール価格を比べて選びたい一台です。",
+                asin: "B0CX4C1TVK"
+              },
+              {
+                name: "Anker Nano Power Bank 10000mAh 45W 巻取り式USB-Cケーブル",
+                note: "巻取り式ケーブル内蔵のモバイルバッテリー。セールで狙いたい新しめのモデルです。",
+                asin: "B0DNLVY85L"
+              },
+              {
+                name: "Anker Soundcore Liberty 5 完全ワイヤレスイヤホン",
+                note: "Ankerのワイヤレスイヤホン。セール時の値動きをチェックしておきたい一台です。",
+                asin: "B0DRVB48LJ"
+              },
+              {
+                name: "Fire TV Stick 4K Max",
+                note: "4K Maxモデル。セールで通常モデルとの価格差が縮まることもあります。",
+                asin: "B0BW37QY2V"
+              },
+              {
+                name: "Kindle Paperwhite 第12世代 16GB",
+                note: "第12世代のPaperwhite。セールの定番対象なので価格チェック向きです。",
+                asin: "B0CFPL6CFY"
+              },
+              {
+                name: "Anker Eufy RoboVac G30 Hybrid ロボット掃除機",
+                note: "吸引と水拭きができるロボット掃除機。セールで狙いたい家電のひとつです。",
+                asin: "B0BTLSCPDC"
+              },
+              {
+                name: "SwitchBot スマートロック プロ 指紋認証パッド セット",
+                note: "鍵のスマート化セット。セールのタイミングで検討したいアイテムです。",
+                asin: "B0DSPXV3M3"
+              },
+              {
+                name: "ソニー WH-1000XM5 ワイヤレスノイズキャンセリングヘッドホン",
+                note: "ノイズキャンセリングヘッドホンの定番。高額品こそセールで狙う価値があります。",
+                asin: "B09Z2QYYD1"
+              },
+              {
+                name: "Dyson V12 Detect Slim Absolute (SV46 ABL EX AM)",
+                note: "ダイソンのコードレス掃除機。セール価格のチェック候補です。",
+                asin: "B0F7X49XXK"
+              },
+              {
+                name: "アタックZERO ドラム式専用 詰め替え 2100g",
+                note: "ドラム式専用洗剤の大容量詰め替え。日用品もセールでまとめ買いがお得です。",
+                asin: "B0CWLBNBQQ"
+              }
+            ]
+          },
+          reward: {
+            name: "ごほうび買い型",
+            emoji: "🎁",
+            catch: "がんばった自分に贈る、ささやかなごほうび上手",
+            aruaru: [
+              "疲れた日はつい自分に甘くなる",
+              "使うたびに嬉しくなるものを選びがち",
+              "ごほうびは値段より気分で決める"
+            ],
+            advice: "ごほうびの回数を「月1回」など先に決めておくと、罪悪感なく思いきり楽しめます。",
+            desc: "買い物を「気分を上げる時間」として楽しめるタイプです。欲しい気持ちに素直で、選ぶ時間そのものもワクワクできるのが魅力。がんばった日の自分へのごほうびや、使うたびに嬉しくなるものを選ぶセンスがあります。暮らしの中に小さな楽しみを散りばめるのが上手な人です。",
+            pool: [
+              {
+                name: "KATE リップモンスター",
+                note: "人気のリップ。気分を上げたい日のメイクのお供に。",
+                asin: "B08YKCYBM6"
+              },
+              {
+                name: "赤いきつねうどん 12個",
+                note: "ほっとしたい日の定番カップうどん。まとめ買いでいつでも食べられます。",
+                asin: "B0012Z1P0Q"
+              },
+              {
+                name: "甲羅組 カット生ずわい蟹",
+                note: "年末年始のごちそう候補。カット済みで扱いやすいタイプの蟹です。",
+                asin: "B077SFK17V"
+              },
+              {
+                name: "エビアン 500ml×24",
+                note: "見た目もかわいい定番のミネラルウォーター。まとめ買いで常備できます。",
+                asin: "B016A53BKO"
+              },
+              {
+                name: "リンツ チョコレート テイスティングセット ギフト",
+                note: "いろいろな味を少しずつ楽しめるリンツのギフトセット。自分へのごほうびにも。",
+                asin: "B09PCY7RPV"
+              },
+              {
+                name: "リンツ リンドール ファミリーパック シーズナル 20個入 ギフト",
+                note: "季節のフレーバーが楽しめるリンドールのファミリーパックです。",
+                asin: "B0DRGTVYTN"
+              },
+              {
+                name: "リンツ リンドール テイスティングセット ピック&ミックス 16個入",
+                note: "人気フレーバーを集めた16個入り。お茶の時間のお供に。",
+                asin: "B09RQJZ7H2"
+              },
+              {
+                name: "ゴディバ ナポリタン 60粒 アソート プチギフト",
+                note: "一粒ずつ楽しめるゴディバのナポリタン60粒入り。少しずつ味わえるごほうびです。",
+                asin: "B0G17Q8Q81"
+              },
+              {
+                name: "ハーゲンダッツ ミニカップ セット 6種×各2個 合計12個",
+                note: "6種×各2個のミニカップセット。冷凍庫に置いておく小さな楽しみです。",
+                asin: "B0D76RMPRJ"
+              },
+              {
+                name: "日東紅茶 ロイヤルミルクティー 250g",
+                note: "お湯を注ぐだけで楽しめるロイヤルミルクティー。ほっと一息つきたい日に。",
+                asin: "B0CNGPP4FD"
+              },
+              {
+                name: "スターバックス オリガミ パーソナルドリップ コーヒーギフト SBX-50B",
+                note: "自宅で楽しめるスターバックスのドリップコーヒーギフトです。",
+                asin: "B0CL3YWDF2"
+              },
+              {
+                name: "丸山珈琲 定番ブレンド2種ギフト",
+                note: "老舗コーヒー店のブレンド2種セット。コーヒー好きへの贈り物にも。",
+                asin: "B0BXC9HDD3"
+              },
+              {
+                name: "リンツ リンドール 11種類アソート 17個＋チョコウェイファー1個",
+                note: "11種類の味が楽しめるアソート。チョコウェイファー付きのセットです。",
+                asin: "B07JV9KP9V"
+              },
+              {
+                name: "ゴディバ アリスのティーパーティ Gキューブ ハート缶 10粒入",
+                note: "ハート缶がかわいいゴディバのチョコレート。贈り物にも自分用にも。",
+                asin: "B0G529F8JK"
+              },
+              {
+                name: "ゴディバ ハート オブ ゴールド コレクション 6粒入",
+                note: "6粒入りのコレクション。特別な日の小さなごほうびに。",
+                asin: "B0DFN3XZX8"
+              },
+              {
+                name: "資生堂パーラー チーズケーキ3種 6個入 ギフト",
+                note: "3種の味が楽しめるチーズケーキのギフトセットです。",
+                asin: "B01MZBXAHE"
+              },
+              {
+                name: "資生堂パーラー 菓子・プリン詰め合わせ ECN35",
+                note: "焼き菓子とプリンの詰め合わせ。手土産にも喜ばれる定番ギフトです。",
+                asin: "B07417C45P"
+              },
+              {
+                name: "資生堂パーラー スイーツセット（花椿ビスケット24枚・チーズケーキ6個）",
+                note: "花椿ビスケットとチーズケーキのセット。お茶の時間が少し特別になります。",
+                asin: "B0GQHPN2TR"
+              },
+              {
+                name: "伊藤久右衛門 宇治抹茶 さくら抹茶だいふく 6個 ギフト",
+                note: "宇治抹茶の老舗の抹茶だいふく。季節感のある和スイーツです。",
+                asin: "B00SY3GBIK"
+              },
+              {
+                name: "伊藤久右衛門 春の宇治茶三色だいふく 6個入 ギフト",
+                note: "三色の味が楽しめる宇治茶だいふく。春の贈り物にもぴったりです。",
+                asin: "B07BQM5D24"
+              },
+              {
+                name: "伊藤久右衛門 宇治抹茶 パフェアイスバー 5個入 ギフト",
+                note: "パフェをアイスバーにした宇治抹茶スイーツ。冷凍庫のごほうびに。",
+                asin: "B07VFWS672"
+              },
+              {
+                name: "ロクシタン ハンドクリームギフト 2026（ポーチ・ペーパーバッグ付き）",
+                note: "ポーチ付きのハンドクリームギフト。自分へのプレゼントにも選ばれるセットです。",
+                asin: "B0GNRB7SKQ"
+              },
+              {
+                name: "ロクシタン ミニハンドクリームトリオ 3本セット ギフト",
+                note: "3本セットのミニハンドクリーム。香り違いを楽しめるギフトです。",
+                asin: "B0DG4YF5WN"
+              }
+            ]
+          },
+          research: {
+            name: "吟味リサーチ型",
+            emoji: "🔍",
+            catch: "納得してから買う、失敗知らずの慎重派",
+            aruaru: [
+              "レビューは低評価のものから読む",
+              "気になる商品はタブを開きっぱなしにしがち",
+              "買うまでに数日かかるのは当たり前"
+            ],
+            advice: "調べすぎて買い時を逃すこともあります。「ここまで調べたら決める」というゴールを先に決めると、満足もスピードも両方手に入ります。",
+            desc: "買う前にしっかり調べて、納得してから決めるタイプです。レビューや口コミ、比較情報を読み込むので、買ったあとの「思ってたのと違う」が少なめ。少し時間はかかっても、長く満足できるものを選べるのが強みです。大事な買い物ほど頼りになる、慎重で賢い買い物上手さんです。",
+            pool: [
+              {
+                name: "甲羅組 カット生ずわい蟹",
+                note: "年末年始のごちそう候補。カット済みで扱いやすいタイプの蟹です。",
+                asin: "B077SFK17V"
+              },
+              {
+                name: "ワンデーアキュビューオアシス 90枚×2箱",
+                note: "毎日使うものだからこそ、レビューを見比べて納得して選びたい定番アイテム。",
+                asin: "B01MXZU1JC"
+              },
+              {
+                name: "FULNG ヘアキャッチャー",
+                note: "排水口の髪の毛をまとめてキャッチ。日々の小さな家事を少し楽にしてくれるお助けグッズです。",
+                asin: "B0FCLCMS3Z"
+              },
+              {
+                name: "Echo Show 5",
+                note: "天気やタイマーの確認に便利なスマートディスプレイ。スペックを比べて選びたいガジェットです。",
+                asin: "B09B2RLPLV"
+              },
+              {
+                name: "パナソニック ヘアドライヤー ナノケア EH-NA0J-A",
+                note: "人気のヘアドライヤー。口コミの多さも吟味のしがいがある一台です。",
+                asin: "B0B72L6K9P"
+              },
+              {
+                name: "象印マホービン 炊飯器 5.5合 IH式 極め炊き NW-VA10-TA",
+                note: "IH炊飯器の定番モデル。長く使う家電こそ比較して選びたいアイテムです。",
+                asin: "B07V6NSCL3"
+              },
+              {
+                name: "ティファール 電気ケトル 0.8L アプレシア ロック KO6401JP",
+                note: "0.8Lの電気ケトル。サイズや機能を比べて選びやすい定番です。",
+                asin: "B0DC71PBBF"
+              },
+              {
+                name: "フィリップス ソニッケアー プロテクトクリーン HX6819/05",
+                note: "電動歯ブラシの定番シリーズ。替えブラシの種類まで調べたくなるアイテムです。",
+                asin: "B07JLJ6RFG"
+              },
+              {
+                name: "Anker Soundcore Liberty 4 完全ワイヤレスイヤホン",
+                note: "ワイヤレスイヤホン。スペックと口コミを見比べて選びたい一台です。",
+                asin: "B0BB1VRL4Y"
+              },
+              {
+                name: "サーモス 真空断熱ケータイマグ 500ml JOG-500",
+                note: "500mlの水筒。保冷・保温の口コミが多い定番モデルです。",
+                asin: "B08DS14432"
+              },
+              {
+                name: "象印マホービン 炊飯器 5.5合 極め炊き IH NW-VE10-BA",
+                note: "5.5合のIH炊飯器。炊き上がりの評価を比べて選びたいモデルです。",
+                asin: "B0C9T4Z4WC"
+              },
+              {
+                name: "ブラウン オーラルB iO2S 電動歯ブラシ",
+                note: "電動歯ブラシ。ブラシの種類や機能を吟味して選びたいアイテムです。",
+                asin: "B0DB48CFG7"
+              },
+              {
+                name: "タイガー魔法瓶 炊飯器 5合 炊きたて JBH-G101W",
+                note: "5合炊きの炊飯器。価格と機能のバランスを見たい人に。",
+                asin: "B01HC98W74"
+              },
+              {
+                name: "ティファール 電気ケトル 0.8L パフォーマ ロック KO1611JP",
+                note: "0.8Lの電気ケトル。ロック機能など細部の違いを比べられます。",
+                asin: "B0F48GB5CP"
+              },
+              {
+                name: "シャープ ヘルシオ ホットクック 電気調理鍋 1.6L KN-HW16G-W",
+                note: "材料を入れるだけの自動調理鍋。メニューの幅を調べてから選びたい家電です。",
+                asin: "B09H4HKQLB"
+              },
+              {
+                name: "アイリスオーヤマ 電気圧力鍋 4L PMPC-MA4-B",
+                note: "4Lサイズの電気圧力鍋。容量と価格を見比べて選びたい一台です。",
+                asin: "B08GSHPC6G"
+              },
+              {
+                name: "象印マホービン 加湿器 4.0L スチーム式 EE-DE50-HA",
+                note: "スチーム式の加湿器。お手入れのしやすさまで口コミで確認したい家電です。",
+                asin: "B0D5V7JVGP"
+              },
+              {
+                name: "ティファール インジニオ・ネオ IH セット9 L66491",
+                note: "取っ手が取れるフライパンセット。収納性まで含めて検討したいアイテムです。",
+                asin: "B01K3TNFIG"
+              },
+              {
+                name: "シャープ 加湿 空気清浄機 KI-SS50-H プラズマクラスター25000",
+                note: "プラズマクラスター搭載の加湿空気清浄機。適用畳数をチェックして選びたい一台です。",
+                asin: "B0D86SM74T"
+              },
+              {
+                name: "Dyson V12 Detect Slim Absolute (SV46 ABL EX AM)",
+                note: "ダイソンのコードレス掃除機。型番の違いまで比べて選びたい家電です。",
+                asin: "B0F7X49XXK"
+              },
+              {
+                name: "アイリスオーヤマ サーキュレーター アイ PCF-SC15T",
+                note: "首振りタイプのサーキュレーター。風量とサイズを比べて選びたい一台です。",
+                asin: "B079LWYC17"
+              },
+              {
+                name: "SwitchBot スマートリモコン ハブ2",
+                note: "温湿度センサー付きのスマートリモコン。対応家電を調べてから導入したいアイテムです。",
+                asin: "B0BM8VS13P"
+              }
+            ]
+          },
+          value: {
+            name: "コスパ計算型",
+            emoji: "🧮",
+            catch: "1円のムダも見逃さない、計算上手な買い物の達人",
+            aruaru: [
+              "100mlあたりの値段をつい暗算する",
+              "大容量と通常サイズは必ず見比べる",
+              "「％オフ」より実質の単価で判断する"
+            ],
+            advice: "コスパの良さに加えて、たまには「好きかどうか」も優先してみると、買い物の満足度がさらに上がります。",
+            desc: "買い物のときに、単価や内容量を自然と計算してしまうタイプです。100mlあたりいくらか、1回使うといくらになるかまで目が行くので、「なんとなくお得そう」という雰囲気に流されにくいのが強み。安さだけでなく、長く使えるか、手間が減るかまで含めて判断できるので、損しない買い方が身についています。計算が習慣になっている分、納得して買えたときの満足感も大きいタイプです。",
+            pool: [
+              {
+                name: "い・ろ・は・す ラベルレス",
+                note: "日常の水分補給に。ラベルレスでゴミ捨てが楽な、まとめ買い向きの天然水です。",
+                asin: "B08TV9Y72N"
+              },
+              {
+                name: "マ・マー スパゲティ",
+                note: "常備しておくと便利な定番パスタ。まとめ買いで単価を抑えられます。",
+                asin: "B00DSHX2KM"
+              },
+              {
+                name: "サントリー 天然水 ラベルレス 2L×9本",
+                note: "重たい水はネットでまとめ買いが正解。ラベルレスでゴミ捨ても楽になります。",
+                asin: "B09G9YRX1P"
+              },
+              {
+                name: "コカ・コーラ やかんの麦茶 ラベルレス",
+                note: "香ばしい麦茶は食事のお供に。ラベルレスのケース買いで単価を抑えられます。",
+                asin: "B09TVVN5VN"
+              },
+              {
+                name: "コカ・コーラ 綾鷹 ラベルレス",
+                note: "すっきりした味わいのお茶。ケース買いなら1本あたりの価格も見えやすくなります。",
+                asin: "B08CF4MYGW"
+              },
+              {
+                name: "コカ・コーラ ラベルレス",
+                note: "ラベルレスでゴミ捨てが楽な定番コーラ。ケース買いが単価的にお得です。",
+                asin: "B0F1XHP5CD"
+              },
+              {
+                name: "by Amazon パックご飯",
+                note: "忙しい日の味方になる常備食。まとめ買いしておくと、1食あたりの計算もしやすくなります。",
+                asin: "B07JHV82ST"
+              },
+              {
+                name: "アタックZERO 洗濯洗剤 つめかえ用",
+                note: "毎日の洗濯に使う洗剤は、つめかえタイプで1回あたりのコストを抑えられます。",
+                asin: "B0GM6KKQYS"
+              },
+              {
+                name: "by Amazon ボックスティッシュ 200組×60箱",
+                note: "200組×60箱の大容量セット。1箱あたりの単価を抑えたい人向けです。",
+                asin: "B0DP6YD15F"
+              },
+              {
+                name: "伊藤園 磨かれて、澄みきった日本の水 2L×8本",
+                note: "2L×8本のケース入り天然水。重い買い物は配送でまとめてが効率的です。",
+                asin: "B0CG5X5MT4"
+              },
+              {
+                name: "by Amazon 炭酸水 ラベルレス 500ml×24本",
+                note: "ラベルレスの炭酸水24本セット。そのまま飲んでも割材にも使えます。",
+                asin: "B092D5BYY2"
+              },
+              {
+                name: "アイリスオーヤマ パックご飯 200g×24個 低温製法米",
+                note: "低温製法米のパックご飯24個入り。1食ずつ計算しやすい常備食です。",
+                asin: "B0C882M1RY"
+              },
+              {
+                name: "スコッティ トイレットペーパー ダブル 3倍長持ち 75m 48ロール（ケース品）",
+                note: "48ロールのケース品。1ロールあたりで見ると割安になりやすい買い方です。",
+                asin: "B091DLNG4S"
+              },
+              {
+                name: "サントリー天然水 ラベルレス エコフィルム包装 2L×9本",
+                note: "エコフィルム包装の2L×9本。ラベルレスで分別も手軽です。",
+                asin: "B0F4CLNHDQ"
+              },
+              {
+                name: "キュキュット クリア除菌 食器用洗剤 詰替え用 1380ml",
+                note: "大容量の詰替え用食器用洗剤。買い足しの回数もコストも抑えられます。",
+                asin: "B0CG5M15PQ"
+              },
+              {
+                name: "エリエール ティッシュ プラスウォーター 180組×50箱",
+                note: "保湿ティッシュの50箱セット。まとめ買いならではの単価が魅力です。",
+                asin: "B01BWM2N3G"
+              },
+              {
+                name: "アリエール ジェルボール4D 洗濯洗剤 詰め替え 99個",
+                note: "ジェルボール99個入り。1回分が決まっているので、使いすぎも防げます。",
+                asin: "B0B77846LX"
+              },
+              {
+                name: "アリエール ジェルボール4D 洗濯洗剤 詰め替え 103個",
+                note: "ジェルボール103個入りの大容量タイプ。詰め替え回数を減らしたい人に。",
+                asin: "B0CB3N8QFK"
+              },
+              {
+                name: "パールライス パックご飯 栃木県産コシヒカリ 180g×24個",
+                note: "栃木県産コシヒカリのパックご飯24個入り。常備食の単価チェックに。",
+                asin: "B01GJJVMMU"
+              },
+              {
+                name: "by Amazon パックご飯 あきたこまち 180g×24個",
+                note: "あきたこまちのパックご飯24個セット。まとめ買いで1食分を抑えられます。",
+                asin: "B07SL576JV"
+              },
+              {
+                name: "カップヌードル レギュラー 78g×20個",
+                note: "20個セットの定番カップ麺。1個あたりの価格が見えやすい買い方です。",
+                asin: "B002P67WY4"
+              },
+              {
+                name: "カップヌードル シーフードヌードル 75g×20個",
+                note: "シーフード味の20個セット。味違いでそろえるのもまとめ買いの楽しみです。",
+                asin: "B002P67WZI"
+              },
+              {
+                name: "カップヌードル あっさりおいしいカップヌードル 57g×20個",
+                note: "軽めの57gサイズが20個入り。小腹が空いた時にちょうどいい量です。",
+                asin: "B07FVH3V26"
+              },
+              {
+                name: "キッコーマン ハラールしょうゆ 1L×2本",
+                note: "しょうゆ1L×2本セット。毎日使う調味料は大容量が単価で有利です。",
+                asin: "B07PCS5FG8"
+              },
+              {
+                name: "はくばく もち麦ごはん 800g×6袋",
+                note: "もち麦ごはん800g×6袋。白米に混ぜて炊く常備向きの食材です。",
+                asin: "B01MS5CBZ9"
+              }
+            ]
+          },
+          impulse: {
+            name: "衝動ときめき型",
+            emoji: "✨",
+            catch: "「これだ！」の直感を大切にする、ワクワク上手",
+            aruaru: [
+              "「限定」「新作」の文字にすぐ反応する",
+              "カゴに入れるまでのスピードが速い",
+              "届くまでのワクワクも楽しみのひとつ"
+            ],
+            advice: "大きな買い物だけは一晩寝かせてみると、ときめきが本物かどうかが分かって、満足のいく買い物が増えます。",
+            desc: "気になったら即ポチできる、行動力のあるタイプです。限定や新作の文字に弱く、新しいものを試すワクワクを思いきり楽しめます。買い物そのものが好きで、直感で選んだものが暮らしの彩りになることも多いはず。その勢いがあるからこそ、商品が届くまでの時間まで楽しめるのが、このタイプの魅力です。",
+            pool: [
+              {
+                name: "Echo Show 5",
+                note: "天気やタイマーの確認に便利なスマートディスプレイ。気になったらチェックしたいガジェットです。",
+                asin: "B09B2RLPLV"
+              },
+              {
+                name: "Fire TV Stick 4K",
+                note: "4K対応の動画配信スティック。思い立った日のおうち時間の格上げに。",
+                asin: "B0GSHC4PWG"
+              },
+              {
+                name: "Anker Power Bank 25000mAh 巻取り式USB-Cケーブル内蔵",
+                note: "大容量のモバイルバッテリー。外出先でも充電の心配が減ります。",
+                asin: "B0DT4RGDSJ"
+              },
+              {
+                name: "Apple AirPods Pro 3 ワイヤレスイヤホン",
+                note: "Appleのワイヤレスイヤホンの新モデル。話題の新作はついチェックしたくなります。",
+                asin: "B0FQFQDN6K"
+              },
+              {
+                name: "Kindle Colorsoft (16GB) 7インチカラーディスプレイ (2025年発売)",
+                note: "カラーディスプレイのKindle。表紙や挿絵も色で楽しめる新しい読書体験です。",
+                asin: "B0CX8MT2M2"
+              },
+              {
+                name: "Nothing Ear ワイヤレスイヤホン ホワイト",
+                note: "スケルトンデザインが目を引くワイヤレスイヤホン。見た目の楽しさも魅力です。",
+                asin: "B0CXPSBKVR"
+              },
+              {
+                name: "Nothing Ear (a) ワイヤレスイヤホン イエロー",
+                note: "イエローのカラーが楽しいワイヤレスイヤホン。気分で選べるデザインです。",
+                asin: "B0CXPRP216"
+              },
+              {
+                name: "Echo Show 8 第2世代 8インチHDスマートディスプレイ with Alexa",
+                note: "8インチの大画面スマートディスプレイ。レシピ表示やビデオ通話にも使えます。",
+                asin: "B084TNP2B4"
+              },
+              {
+                name: "Dyson PencilVac Fluffycones コードレス掃除機",
+                note: "ペンシル型のユニークな形状が話題のコードレス掃除機。新モノ好きの目に留まる一台です。",
+                asin: "B0FRFPZGLB"
+              },
+              {
+                name: "Anker Soundcore Liberty 5 完全ワイヤレスイヤホン",
+                note: "Ankerのワイヤレスイヤホン。新しいガジェットを試したい日にチェックしたい一台です。",
+                asin: "B0DRVCV19L"
+              },
+              {
+                name: "Echo Pop コンパクトスマートスピーカー with Alexa",
+                note: "コンパクトでカラフルなスマートスピーカー。部屋のアクセントにもなります。",
+                asin: "B09ZX764ZL"
+              },
+              {
+                name: "Tamagotchi Uni Purple",
+                note: "Wi-Fi対応のたまごっち。懐かしさと新しさが合わさった話題のアイテムです。",
+                asin: "B0C459GSTB"
+              },
+              {
+                name: "富士フイルム instax mini LiPlay PLUS チェキ",
+                note: "撮ってその場でプリントできるチェキ。お出かけの思い出づくりに。",
+                asin: "B0FXWSSHXC"
+              },
+              {
+                name: "DJI Osmo Pocket 3 vlogカメラ",
+                note: "手のひらサイズのvlogカメラ。気軽に動画を撮り始めたい人に人気です。",
+                asin: "B0CG19QXWD"
+              },
+              {
+                name: "レゴ アイコンズ シボレー カマロ Z28 10304",
+                note: "大人向けレゴの車モデル。飾っても組み立てても楽しめるセットです。",
+                asin: "B0B84V2W8D"
+              },
+              {
+                name: "レゴ マーベル アイアンマン・マーク3 コレクターズエディション 76344",
+                note: "アイアンマンのコレクターズエディション。ファンの心をつかむディスプレイモデルです。",
+                asin: "B0FPXDNJ1T"
+              },
+              {
+                name: "Nintendo Switch 2 ＋ ぽこ あ ポケモン セット（Amazon限定特典付き）",
+                note: "Amazon限定特典付きのセット。話題の新ハードは早めにチェックしたいところです。",
+                asin: "B0GN2FTQC5"
+              },
+              {
+                name: "ソニー REON POCKET PRO Plus ウェアラブルサーモデバイス",
+                note: "首元を冷やしたり温めたりできるウェアラブルデバイス。新しいもの好きに刺さる一品です。",
+                asin: "B0GTQ1FGVD"
+              },
+              {
+                name: "Anker Nebula Capsule 3 Laser 小型レーザープロジェクター",
+                note: "小型レーザープロジェクター。寝室の壁がスクリーンになるワクワク感があります。",
+                asin: "B0BCTP8VJH"
+              },
+              {
+                name: "ポチキー（押すと光るキーボードキーチェーン）",
+                note: "押すと光るキーボード型キーチェーン。つい押したくなる、遊び心のある小物です。",
+                asin: "B0H32NR4FB"
+              },
+              {
+                name: "ソニー WH-1000XM6 ワイヤレスノイズキャンセリングヘッドホン",
+                note: "ソニーの最新ノイズキャンセリングヘッドホン。新モデルはまずチェックしたい一台です。",
+                asin: "B0HN37WH3V"
+              }
+            ]
+          },
+          beauty: {
+            name: "美容・ケア型",
+            emoji: "💄",
+            catch: "自分を整える時間がいちばんのごほうび、ケア上手",
+            aruaru: [
+              "スキンケアのストックが減ると早めに補充する",
+              "新作コスメや美容液の情報はついチェックしてしまう",
+              "お風呂上がりのケア時間が一日の楽しみ"
+            ],
+            advice: "ケア用品は「使い切る前に次の1本」をそろえておくと、切らして慌てることがなくなります。気になる新作は、まず口コミで自分の肌タイプに近い人の感想を探すのがおすすめです。",
+            desc: "肌や髪など、自分を整えるケアにお金と時間をかけるタイプです。スキンケアやヘアケアの新作情報に敏感で、気になるアイテムは口コミをチェックしてから取り入れることが多め。毎日のケアの時間が、そのまま自分をいたわるリラックスタイムになっています。手をかけた分だけ調子が上向くのを実感できるからこそ、ケア用品選びには自然と目が利くようになります。無理のない範囲で続けられる、自分に合ったケアを見つけるのが上手なタイプです。",
+            pool: [
+              {
+                name: "メラノCC プレミアム美容液",
+                note: "人気のプレミアム美容液。毎日のスキンケアに取り入れやすい定番の一本です。",
+                asin: "B08WMJB5WV"
+              },
+              {
+                name: "KATE リップモンスター",
+                note: "人気のリップ。メイクの仕上げに、気分まで整えてくれる一本です。",
+                asin: "B08YKCYBM6"
+              },
+              {
+                name: "by Amazon 極細毛歯ブラシ 10本",
+                note: "口もとのケアも抜かりなく。家族分のまとめ買いにぴったりな歯ブラシです。",
+                asin: "B0FBG2BZ6L"
+              },
+              {
+                name: "キレイキレイ つめかえ特大",
+                note: "手肌のケアは手洗いから。泡タイプで、家族みんなが使いやすいハンドソープです。",
+                asin: "B0C1G32J1F"
+              },
+              {
+                name: "キュレル 潤浸保湿美容液 40g",
+                note: "乾燥性敏感肌向けブランドの保湿美容液。毎日のケアに取り入れやすい一本です。",
+                asin: "B00EE0XY8C"
+              },
+              {
+                name: "ANUA PDRNヒアルロン酸カプセル100セラム 30ml",
+                note: "韓国コスメブランドのセラム。話題の成分ケアを試したい人に。",
+                asin: "B0DHL3169M"
+              },
+              {
+                name: "ロクシタン ミントヴァーベナ ソルベハンドクリーム 30mL",
+                note: "爽やかな香りのハンドクリーム。持ち歩きやすい30mLサイズです。",
+                asin: "B0DK7MB99T"
+              },
+              {
+                name: "サボリーノ 目ざまシート N 7枚入り 朝用フェイスマスク",
+                note: "朝用のフェイスマスク。洗顔から保湿までをシート1枚で済ませる時短ケアです。",
+                asin: "B0CNSMXM9G"
+              },
+              {
+                name: "バブ 5種類の香りお楽しみBOX 入浴剤 60錠",
+                note: "5種類の香りが楽しめる入浴剤の大容量BOX。お風呂時間のケアに。",
+                asin: "B0FNBP437F"
+              },
+              {
+                name: "LUX スーパーリッチクリスタル サクラ シャンプー コンディショナー ポンプセット",
+                note: "シャンプーとコンディショナーのポンプセット。香りも楽しめるヘアケアです。",
+                asin: "B0FYNFLDX3"
+              },
+              {
+                name: "キュレル 化粧水 I（ややしっとり）150ml",
+                note: "敏感肌向けの化粧水。毎日のスキンケアの土台づくりに。",
+                asin: "B001JF0MP8"
+              },
+              {
+                name: "キュレル エイジングケア 化粧水 140ml",
+                note: "エイジングケアラインの化粧水。年齢肌のケアを意識する人に。",
+                asin: "B0759HJQ6W"
+              },
+              {
+                name: "キュレル ディープモイスチャー スプレー 250g",
+                note: "顔にも体にも使える保湿スプレー。お風呂上がりのケアに便利です。",
+                asin: "B083LWQHM8"
+              },
+              {
+                name: "キュレル 化粧水 III（とてもしっとり）150ml",
+                note: "とてもしっとりタイプの化粧水。乾燥が気になる季節の味方です。",
+                asin: "B001JF7Z2Q"
+              },
+              {
+                name: "フィーノ プレミアムタッチ 浸透美容液ヘアマスク 230g",
+                note: "長年人気のヘアマスク。髪のパサつきが気になる時の集中ケアに。",
+                asin: "B000FQNPD8"
+              },
+              {
+                name: "バブ クール オリエンタルスパ 12錠入 入浴剤",
+                note: "クールタイプの入浴剤。汗をかいた日のお風呂をさっぱり楽しめます。",
+                asin: "B00J8DVTE6"
+              },
+              {
+                name: "ロクシタン ハンドクリームギフト 2026（ポーチ・ペーパーバッグ付き）",
+                note: "ポーチ付きのハンドクリームギフト。贈り物にも自分用にも選ばれるセットです。",
+                asin: "B0GNRB7SKQ"
+              },
+              {
+                name: "ロクシタン ミニハンドクリームトリオ 3本セット ギフト",
+                note: "香り違いのミニハンドクリーム3本セット。バッグ用と家用に分けても。",
+                asin: "B0DG4YF5WN"
+              },
+              {
+                name: "アパガード プレミオ 105g ホワイトニング",
+                note: "ホワイトニングの歯磨き粉。口もとのケアにこだわりたい人に。",
+                asin: "B0BYYNJF77"
+              },
+              {
+                name: "ニベア スキンミルク しっとり ポンプタイプ 350g",
+                note: "ポンプタイプのボディミルク。お風呂上がりにさっと全身ケアできます。",
+                asin: "B0CGRHZ1X8"
+              },
+              {
+                name: "ニベア クリーム 大缶 169g",
+                note: "定番の青缶、大容量タイプ。顔にも体にも使える保湿クリームです。",
+                asin: "B000FQMT8K"
+              },
+              {
+                name: "&honey ディープ モイスト 3点セット（シャンプー／トリートメント／ヘアオイル）",
+                note: "シャンプー・トリートメント・ヘアオイルの3点セット。はちみつ配合のヘアケアです。",
+                asin: "B09BVRM89F"
+              }
+            ]
+          },
+          upgrade: {
+            name: "暮らしアップデート型",
+            emoji: "🏠",
+            catch: "便利な道具で暮らしを少しずつ快適に、更新上手",
+            aruaru: [
+              "家電の新モデルが出るとついチェックしてしまう",
+              "「これで家事が楽になる」が買い物の決め手",
+              "収納や動線の小さな不便を放っておけない"
+            ],
+            advice: "買い替えや買い足しは「今の不便を解消できるか」で選ぶと失敗が減ります。気になる道具はまず置き場所と使い方を具体的にイメージしてから決めるのがおすすめです。",
+            desc: "便利な家電や新しい道具で、暮らしを少しずつ快適に更新していくタイプです。日々の小さな不便に気づくのが早く、「ここがもっと楽にならないかな」と考えるのが習慣になっています。買い物の決め手は、暮らしがどれだけ便利になるか。話題のガジェットから地味に効くお助けグッズまで、暮らしを前に進めるものに自然と目が行きます。一度に全部ではなく、少しずつ更新していくペース感もこのタイプらしいところです。",
+            pool: [
+              {
+                name: "Echo Show 5",
+                note: "天気やタイマー、音楽まで声で操作。キッチンや寝室の小さな不便を解消してくれます。",
+                asin: "B09B2RLPLV"
+              },
+              {
+                name: "Fire TV Stick HD",
+                note: "テレビで動画配信を楽しめる定番ガジェット。寝室用や2台目にも取り入れやすい一台です。",
+                asin: "B0G3YCRJKX"
+              },
+              {
+                name: "Fire TV Stick 4K",
+                note: "テレビで映画やドラマを楽しめる定番ガジェット。おうち時間がぐっと快適になります。",
+                asin: "B0GSHC4PWG"
+              },
+              {
+                name: "FULNG ヘアキャッチャー",
+                note: "排水口の髪の毛をまとめてキャッチ。お風呂掃除の小さな手間を減らしてくれます。",
+                asin: "B0FCLCMS3Z"
+              },
+              {
+                name: "Anker Power Bank 25000mAh",
+                note: "大容量のモバイルバッテリー。外出先や停電時の備えにもなる一台です。",
+                asin: "B0DT4RGDSJ"
+              },
+              {
+                name: "Dyson V8 Origin コードレス掃除機（Amazon.co.jp限定）",
+                note: "ダイソンのコードレス掃除機。思い立った時にさっと掃除できる手軽さが魅力です。",
+                asin: "B0DNSY6Y2X"
+              },
+              {
+                name: "シャープ ハイブリッド式加湿器 HV-T75-W プラズマクラスター7000",
+                note: "プラズマクラスター搭載の加湿器。乾燥する季節の室内環境づくりに。",
+                asin: "B0FPWVQ4LB"
+              },
+              {
+                name: "アイリスオーヤマ ふとん乾燥機 カラリエ ツインノズル",
+                note: "ふとん2組を同時に乾かせるツインノズルタイプ。雨の日の味方です。",
+                asin: "B0CKVY8G5F"
+              },
+              {
+                name: "山崎実業 tower ウォール ファイルボックス＆ランドセルハンガー 1865",
+                note: "壁面を使った収納アイテム。子どもの持ち物の置き場所づくりに。",
+                asin: "B0DTHHPXHK"
+              },
+              {
+                name: "山崎実業 tower ウォール 隠せるトイレ壁収納 10068",
+                note: "トイレの壁面を活用する収納。生活感を隠したい場所にぴったりです。",
+                asin: "B0FH23GQ18"
+              },
+              {
+                name: "無印良品 頑丈収納ボックス 特大 2個セット",
+                note: "重ねて使える頑丈な収納ボックス。押し入れやクローゼットの整理に。",
+                asin: "B0DNYF31YG"
+              },
+              {
+                name: "Anker Eufy RoboVac 11S ロボット掃除機",
+                note: "薄型のロボット掃除機。家具の下まで入り込む設計です。",
+                asin: "B07D7TR3D5"
+              },
+              {
+                name: "山崎実業 tower マグネット洗濯機横 折り畳み棚 10019",
+                note: "洗濯機の横のデッドスペースを活用できる折り畳み棚です。",
+                asin: "B0FLNH51VK"
+              },
+              {
+                name: "シャープ ヘルシオ ホットクック 電気調理鍋 1.6L KN-HW16G-W",
+                note: "ほったらかし調理ができる電気調理鍋。忙しい日の夕食づくりを助けてくれます。",
+                asin: "B09H4HKQLB"
+              },
+              {
+                name: "アイリスオーヤマ 電気圧力鍋 4L PMPC-MA4-B",
+                note: "ボタンひとつで圧力調理ができる鍋。煮込み料理の時間を短縮できます。",
+                asin: "B08GSHPC6G"
+              },
+              {
+                name: "象印マホービン 加湿器 4.0L スチーム式 EE-DE50-HA",
+                note: "スチーム式でお手入れがしやすい加湿器。寝室にも置きやすいサイズです。",
+                asin: "B0D5V7JVGP"
+              },
+              {
+                name: "シャープ 加湿 空気清浄機 KI-SS50-H プラズマクラスター25000",
+                note: "加湿と空気清浄を1台でまかなえるモデル。置き場所を減らしたい人に。",
+                asin: "B0D86SM74T"
+              },
+              {
+                name: "ティファール インジニオ・ネオ IH セット9 L66491",
+                note: "取っ手が取れて重ねて収納できるフライパンセット。キッチンがすっきりします。",
+                asin: "B01K3TNFIG"
+              },
+              {
+                name: "アイリスオーヤマ サーキュレーター アイ PCF-SC15T",
+                note: "部屋の空気を循環させるサーキュレーター。エアコンの効率アップにも。",
+                asin: "B079LWYC17"
+              },
+              {
+                name: "Dyson V12 Detect Slim Absolute (SV46 ABL EX AM)",
+                note: "軽量タイプのコードレス掃除機。毎日の小掃除が億劫でなくなります。",
+                asin: "B0F7X49XXK"
+              },
+              {
+                name: "天馬 収納ボックス フィッツケースマルチ",
+                note: "積み重ねできる収納ケース。衣類や小物の整理整頓に使えます。",
+                asin: "B0F83BVHF1"
+              },
+              {
+                name: "SwitchBot スマートリモコン ハブ2",
+                note: "家電をスマホや声で操作できるスマートリモコン。暮らしの自動化の第一歩に。",
+                asin: "B0BM8VS13P"
+              }
+            ]
+          }
+        };
+
+        var LETTERS = ["A", "B", "C", "D"];
+        var current = 0;
+        var answers = []; // 選んだタイプの配列
+
+        var elStart = document.getElementById("screen-start");
+        var elQuiz = document.getElementById("screen-quiz");
+        var elResult = document.getElementById("screen-result");
+        var elQNum = document.getElementById("q-num");
+        var elQCount = document.getElementById("q-count");
+        var elBar = document.getElementById("bar-fill");
+        var elQText = document.getElementById("q-text");
+        var elChoices = document.getElementById("choices");
+        var elBack = document.getElementById("btn-back");
+
+        function show(el) {
+          elStart.classList.add("hidden");
+          elQuiz.classList.add("hidden");
+          elResult.classList.add("hidden");
+          el.classList.remove("hidden");
+          window.scrollTo(0, 0);
+        }
+
+        function renderQuestion() {
+          var q = QUESTIONS[current];
+          elQNum.textContent = "Q" + (current + 1);
+          elQCount.textContent = (current + 1) + " / " + QUESTIONS.length;
+          elBar.style.width = (current / QUESTIONS.length) * 100 + "%";
+          elQText.textContent = q.text;
+          elChoices.innerHTML = "";
+          q.choices.forEach(function (choice, i) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice";
+            var mark = document.createElement("span");
+            mark.className = "mark";
+            mark.textContent = LETTERS[i];
+            var label = document.createElement("span");
+            label.textContent = choice.label;
+            btn.appendChild(mark);
+            btn.appendChild(label);
+            btn.addEventListener("click", function () { answer(choice.type); });
+            elChoices.appendChild(btn);
+          });
+          elBack.classList.toggle("hidden", current === 0);
+        }
+
+        function answer(type) {
+          answers[current] = type;
+          answers.length = current + 1;
+          if (current < QUESTIONS.length - 1) {
+            current++;
+            renderQuestion();
+          } else {
+            elBar.style.width = "100%";
+            showResult();
+          }
+        }
+
+        function computeResult() {
+          var counts = {};
+          var lastSeen = {};
+          answers.forEach(function (type, idx) {
+            counts[type] = (counts[type] || 0) + 1;
+            lastSeen[type] = idx;
+          });
+          var best = null;
+          Object.keys(counts).forEach(function (type) {
+            if (
+              best === null ||
+              counts[type] > counts[best] ||
+              (counts[type] === counts[best] && lastSeen[type] > lastSeen[best])
+            ) {
+              best = type;
+            }
+          });
+          return best;
+        }
+
+        function showResult() {
+          var r = RESULTS[computeResult()];
+          document.getElementById("result-type").textContent = r.name;
+          document.getElementById("result-catch").textContent = r.catch;
+          document.getElementById("result-emoji").textContent = r.emoji;
+          document.getElementById("result-desc").textContent = r.desc;
+
+          var aruaruList = document.getElementById("result-aruaru");
+          aruaruList.innerHTML = "";
+          r.aruaru.forEach(function (text) {
+            var li = document.createElement("li");
+            li.textContent = text;
+            aruaruList.appendChild(li);
+          });
+          document.getElementById("result-advice").textContent = r.advice;
+
+          // おすすめ表示: プール先頭1点は固定、残りの全点から2点をその都度ランダム抽選（計3点・重複なし）
+          var picks = [r.pool[0]];
+          var rest = r.pool.slice(1);
+          for (var i = rest.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = rest[i];
+            rest[i] = rest[j];
+            rest[j] = tmp;
+          }
+          picks.push(rest[0], rest[1]);
+
+          var list = document.getElementById("rec-list");
+          list.innerHTML = "";
+          picks.forEach(function (item) {
+            var box = document.createElement("div");
+            box.className = "rec";
+            var name = document.createElement("p");
+            name.className = "rec-name";
+            name.textContent = item.name;
+            var note = document.createElement("p");
+            note.className = "rec-note";
+            note.textContent = item.note;
+            var actions = document.createElement("div");
+            actions.className = "rec-actions";
+            var amazonLink = document.createElement("a");
+            amazonLink.className = "btn btn-amazon";
+            amazonLink.href = "https://www.amazon.co.jp/dp/" + item.asin + "?tag=oolongtearoom-22";
+            amazonLink.target = "_blank";
+            amazonLink.rel = "noopener";
+            amazonLink.textContent = "Amazonで見る";
+            actions.appendChild(amazonLink);
+            box.appendChild(name);
+            box.appendChild(note);
+            box.appendChild(actions);
+            list.appendChild(box);
+          });
+
+          var pageUrl = window.location.href.split("#")[0];
+          var shareText = "私の買い物タイプは『" + r.name + "』でした🍵 #買い物タイプ診断\n" + pageUrl;
+          document.getElementById("btn-share").href =
+            "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText);
+
+          show(elResult);
+        }
+
+        document.getElementById("btn-start").addEventListener("click", function () {
+          current = 0;
+          answers = [];
+          show(elQuiz);
+          renderQuestion();
+        });
+
+        elBack.addEventListener("click", function () {
+          if (current > 0) {
+            current--;
+            renderQuestion();
+          }
+        });
+
+        document.getElementById("btn-retry").addEventListener("click", function () {
+          current = 0;
+          answers = [];
+          show(elStart);
+        });
+      })();
+    </script>
+  </body>
+</html>

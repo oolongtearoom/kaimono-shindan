@@ -1679,9 +1679,6 @@
           picks.forEach(function (item) {
             var box = document.createElement("div");
             box.className = "rec";
-            var note = document.createElement("p");
-            note.className = "rec-note";
-            note.textContent = item.note;
             var actions = document.createElement("div");
             actions.className = "rec-actions";
             var amazonLink = document.createElement("a");
@@ -1691,7 +1688,6 @@
             amazonLink.rel = "noopener";
             amazonLink.textContent = "あなたにおすすめの商品を見る";
             actions.appendChild(amazonLink);
-            box.appendChild(note);
             box.appendChild(actions);
             list.appendChild(box);
           });

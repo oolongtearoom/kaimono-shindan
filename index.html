@@ -1676,7 +1676,7 @@
 
           var list = document.getElementById("rec-list");
           list.innerHTML = "";
-          picks.forEach(function (item) {
+          picks.forEach(function (item, idx) {
             var box = document.createElement("div");
             box.className = "rec";
             var actions = document.createElement("div");
@@ -1686,7 +1686,7 @@
             amazonLink.href = "https://www.amazon.co.jp/dp/" + item.asin + "?tag=oolongtearoom-22";
             amazonLink.target = "_blank";
             amazonLink.rel = "noopener";
-            amazonLink.textContent = "あなたにおすすめの商品を見る";
+            amazonLink.textContent = "おすすめ" + (idx + 1);
             actions.appendChild(amazonLink);
             box.appendChild(actions);
             list.appendChild(box);
